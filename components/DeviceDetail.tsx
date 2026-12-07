@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText, Plus, Save, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   KIND_LABEL,
@@ -16,6 +16,8 @@ import {
 } from "@/lib/types";
 import { addDays, fmtDate, maintState, maintText, STATE_STYLE, todayStr } from "@/lib/dates";
 import TicketCard from "@/components/TicketCard";
+import DeviceQr from "@/components/DeviceQr";
+import { useRole } from "@/components/RoleProvider";
 
 const KIND_STYLE: Record<LogKind, string> = {
   maintenance: "bg-emerald-100 text-emerald-700",
@@ -34,6 +36,7 @@ export default function DeviceDetail({
 }) {
   const router = useRouter();
   const supabase = createClient();
+  const { canWrite, isAdmin } = useRole();
   const today = todayStr();
 
   const [d, setD] = useState(device);
@@ -176,13 +179,21 @@ export default function DeviceDetail({
             <span className="text-slate-500">آخر صيانة: {fmtDate(d.last_maintenance)}</span>
           </div>
         </div>
-        <button className="btn-primary shrink-0" onClick={markDone}>
-          <CheckCircle2 className="h-4 w-4" /> تمّت الصيانة اليوم
-        </button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link href={`/admin/reports?device=${d.id}`} className="btn-ghost">
+            <FileText className="h-4 w-4" /> تقرير PDF
+          </Link>
+          {canWrite && (
+            <button className="btn-primary" onClick={markDone}>
+              <CheckCircle2 className="h-4 w-4" /> تمّت الصيانة اليوم
+            </button>
+          )}
+        </div>
       </div>
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold">ملاحظات الصيانة</h2>
+        {canWrite && (
         <form onSubmit={addLog} className="card space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <select className="input" value={kind} onChange={(e) => setKind(e.target.value as LogKind)}>
@@ -204,6 +215,7 @@ export default function DeviceDetail({
             <Plus className="h-4 w-4" /> إضافة الملاحظة
           </button>
         </form>
+        )}
         {logs.length === 0 && <p className="card text-slate-500">لا توجد ملاحظات بعد.</p>}
         <div className="grid gap-2">
           {logs.map((l) => (
@@ -215,9 +227,11 @@ export default function DeviceDetail({
                 </div>
                 <p className="whitespace-pre-wrap text-sm">{l.note}</p>
               </div>
-              <button className="btn-ghost text-red-600" onClick={() => removeLog(l.id)} aria-label="حذف">
-                <Trash2 className="h-4 w-4" />
-              </button>
+              {isAdmin && (
+                <button className="btn-ghost text-red-600" onClick={() => removeLog(l.id)} aria-label="حذف">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -225,6 +239,7 @@ export default function DeviceDetail({
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold">الدعم الفني لهذا الجهاز</h2>
+        {canWrite && (
         <form onSubmit={addTicket} className="card flex flex-col gap-3 sm:flex-row">
           <input
             className="input"
@@ -243,6 +258,7 @@ export default function DeviceDetail({
             <Plus className="h-4 w-4" /> تذكرة
           </button>
         </form>
+        )}
         {tickets.length === 0 && <p className="card text-slate-500">لا توجد تذاكر لهذا الجهاز.</p>}
         <div className="grid gap-3">
           {tickets.map((t) => (
@@ -256,9 +272,12 @@ export default function DeviceDetail({
         </div>
       </section>
 
+      <DeviceQr id={d.id} name={d.name} />
+
       <section className="space-y-3">
         <h2 className="text-lg font-bold">بيانات الجهاز والتذكير</h2>
         <form onSubmit={saveInfo} className="card grid gap-3 sm:grid-cols-2">
+          <fieldset disabled={!canWrite} className="contents">
           <div>
             <label className="mb-1 block text-sm font-medium">الاسم</label>
             <input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -313,10 +332,13 @@ export default function DeviceDetail({
             </button>
             {saved && <span className="text-sm font-medium text-emerald-700">تم الحفظ</span>}
           </div>
+          </fieldset>
         </form>
-        <button className="btn-ghost text-red-600" onClick={removeDevice}>
-          <Trash2 className="h-4 w-4" /> حذف الجهاز
-        </button>
+        {isAdmin && (
+          <button className="btn-ghost text-red-600" onClick={removeDevice}>
+            <Trash2 className="h-4 w-4" /> حذف الجهاز
+          </button>
+        )}
       </section>
     </div>
   );

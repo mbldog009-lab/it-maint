@@ -36,3 +36,14 @@ body {
     @apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200;
   }
 }
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  .card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

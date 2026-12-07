@@ -23,7 +23,8 @@ export default function AdminLogin() {
       setLoading(false);
       return;
     }
-    router.replace("/admin");
+    const next = new URLSearchParams(window.location.search).get("next");
+    router.replace(next && next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin");
     router.refresh();
   }
 

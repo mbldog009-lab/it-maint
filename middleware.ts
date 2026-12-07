@@ -31,11 +31,15 @@ export async function middleware(request: NextRequest) {
   if (path.startsWith("/admin") && !isLogin && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
+    url.search = "";
+    if (path !== "/admin") url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
   if (isLogin && user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin";
+    const next = request.nextUrl.searchParams.get("next");
+    url.pathname = next && next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin";
+    url.search = "";
     return NextResponse.redirect(url);
   }
   return response;

@@ -11,6 +11,7 @@ import {
   type TicketStatus,
 } from "@/lib/types";
 import { fmtDate } from "@/lib/dates";
+import { useRole } from "@/components/RoleProvider";
 
 const PRIO_STYLE = {
   low: "bg-slate-100 text-slate-600",
@@ -31,6 +32,7 @@ export default function TicketCard({
   onChange: (t: Ticket) => void;
   onRemove: (id: string) => void;
 }) {
+  const { canWrite, isAdmin } = useRole();
   const [resolution, setResolution] = useState(t.resolution ?? "");
   const [busy, setBusy] = useState(false);
 
@@ -75,9 +77,11 @@ export default function TicketCard({
             <span>{fmtDate(t.created_at)}</span>
           </div>
         </div>
-        <button className="btn-ghost text-red-600" onClick={remove} aria-label="حذف">
-          <Trash2 className="h-4 w-4" />
-        </button>
+        {isAdmin && (
+          <button className="btn-ghost text-red-600" onClick={remove} aria-label="حذف">
+            <Trash2 className="h-4 w-4" />
+          </button>
+        )}
       </div>
       {t.description && <p className="whitespace-pre-wrap text-sm text-slate-700">{t.description}</p>}
       {t.status === "resolved" && t.resolution && (
@@ -87,7 +91,7 @@ export default function TicketCard({
         {(["open", "in_progress", "resolved"] as TicketStatus[]).map((s) => (
           <button
             key={s}
-            disabled={busy || t.status === s}
+            disabled={busy || t.status === s || !canWrite}
             onClick={() => setStatus(s)}
             className={t.status === s ? "btn bg-slate-900 text-white" : "btn-ghost"}
           >
@@ -95,7 +99,7 @@ export default function TicketCard({
           </button>
         ))}
       </div>
-      {t.status !== "resolved" && (
+      {canWrite && t.status !== "resolved" && (
         <input
           className="input"
           placeholder="ما الحل؟ (اختياري — يُحفظ عند الضغط على «تم الحل»)"

@@ -60,3 +60,16 @@ export const STATE_STYLE: Record<MaintState, string> = {
   soon: "bg-amber-100 text-amber-800",
   ok: "bg-emerald-100 text-emerald-700",
 };
+
+export const MONTHS_AR = [
+  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+];
+
+/** حدود شهر بصيغة yyyy-mm: البداية والنهاية (غير شاملة) */
+export function monthRange(ym: string): { start: string; endExclusive: string } {
+  const [y, m] = ym.split("-").map(Number);
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  return { start: `${y}-${pad(m)}-01`, endExclusive: `${ny}-${pad(nm)}-01` };
+}

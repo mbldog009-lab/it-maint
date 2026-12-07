@@ -48,3 +48,31 @@ export type Ticket = {
   created_at: string;
   resolved_at: string | null;
 };
+
+export type Part = {
+  id: string;
+  name: string;
+  part_no: string | null;
+  category: string | null;
+  quantity: number;
+  min_quantity: number;
+  location: string | null;
+  unit_cost: number | null;
+  notes: string | null;
+  created_at: string;
+};
+
+export type PartMovement = {
+  id: string;
+  part_id: string;
+  change: number;
+  reason: string | null;
+  device_id: string | null;
+  created_at: string;
+  devices?: { name: string } | null;
+};
+
+/** المخزون منخفض إذا حُدّد حدّ أدنى وبلغته الكمية أو نزلت عنه */
+export function isLow(p: { quantity: number; min_quantity: number }): boolean {
+  return p.min_quantity > 0 && p.quantity <= p.min_quantity;
+}

@@ -7,9 +7,11 @@ import { AlertTriangle, CalendarClock, LifeBuoy, Plus, Search, Monitor } from "l
 import { createClient } from "@/lib/supabase/client";
 import type { Device } from "@/lib/types";
 import { addDays, fmtDate, maintState, maintText, STATE_STYLE, todayStr } from "@/lib/dates";
+import { useRole } from "@/components/RoleProvider";
 
 export default function DeviceDashboard({ initial, openTickets }: { initial: Device[]; openTickets: number }) {
   const router = useRouter();
+  const { canWrite } = useRole();
   const today = todayStr();
   const [q, setQ] = useState("");
   const [showAdd, setShowAdd] = useState(initial.length === 0);
@@ -104,12 +106,14 @@ export default function DeviceDashboard({ initial, openTickets }: { initial: Dev
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
-        <button className="btn-primary" onClick={() => setShowAdd((v) => !v)}>
-          <Plus className="h-4 w-4" /> إضافة جهاز
-        </button>
+        {canWrite && (
+          <button className="btn-primary" onClick={() => setShowAdd((v) => !v)}>
+            <Plus className="h-4 w-4" /> إضافة جهاز
+          </button>
+        )}
       </div>
 
-      {showAdd && (
+      {canWrite && showAdd && (
         <form onSubmit={add} className="card grid gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium">اسم الجهاز *</label>

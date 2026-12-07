@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { PRIORITY_LABEL, TICKET_STATUS_LABEL, type Priority, type Ticket, type TicketStatus } from "@/lib/types";
 import TicketCard from "@/components/TicketCard";
+import { useRole } from "@/components/RoleProvider";
 
 export default function SupportBoard({
   initial,
@@ -13,6 +14,7 @@ export default function SupportBoard({
   initial: Ticket[];
   devices: { id: string; name: string }[];
 }) {
+  const { canWrite } = useRole();
   const [list, setList] = useState(initial);
   const [filter, setFilter] = useState<"all" | TicketStatus>("all");
   const [show, setShow] = useState(false);
@@ -50,12 +52,14 @@ export default function SupportBoard({
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-extrabold">الدعم الفني</h1>
-        <button className="btn-primary" onClick={() => setShow((v) => !v)}>
-          <Plus className="h-4 w-4" /> تذكرة جديدة
-        </button>
+        {canWrite && (
+          <button className="btn-primary" onClick={() => setShow((v) => !v)}>
+            <Plus className="h-4 w-4" /> تذكرة جديدة
+          </button>
+        )}
       </div>
 
-      {show && (
+      {canWrite && show && (
         <form onSubmit={add} className="card grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="mb-1 block text-sm font-medium">عنوان المشكلة *</label>
